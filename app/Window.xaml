@@ -1,0 +1,251 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Solstice Saves" Width="1040" Height="800" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterScreen" AllowDrop="True" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="#F2F0FF" Background="#0C1233">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Sun" Color="#FFCB6B"/>
+    <SolidColorBrush x:Key="Moon" Color="#9CCBFF"/>
+    <SolidColorBrush x:Key="Soft" Color="#BDC1E6"/>
+
+    <Style x:Key="Focus">
+      <Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+        <Rectangle Margin="-3" Stroke="White" StrokeThickness="2"/>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <!-- A menu panel: chunky frame with the corner pixels missing, and a thin inner line. -->
+    <Style x:Key="Panel" TargetType="ContentControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="BorderBrush" Value="#7F8FD9"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContentControl">
+        <Grid>
+          <Rectangle Margin="3,0" Fill="#070A22"/><Rectangle Margin="0,3" Fill="#070A22"/>
+          <Rectangle Margin="6,3" Fill="{TemplateBinding BorderBrush}"/><Rectangle Margin="3,6" Fill="{TemplateBinding BorderBrush}"/>
+          <Rectangle Margin="6"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#232C6E" Offset="0"/><GradientStop Color="#171D50" Offset="1"/>
+          </LinearGradientBrush></Rectangle.Fill></Rectangle>
+          <ContentPresenter Margin="{TemplateBinding Padding}"/>
+        </Grid>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style x:Key="Quiet" TargetType="Button">
+      <Setter Property="Foreground" Value="#F2F0FF"/>
+      <Setter Property="Background" Value="#3B4696"/>
+      <Setter Property="BorderBrush" Value="#7F8FD9"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Grid>
+          <Rectangle Margin="3,0" Fill="#070A22"/><Rectangle Margin="0,3" Fill="#070A22"/>
+          <Rectangle Margin="3" Fill="{TemplateBinding BorderBrush}"/>
+          <Rectangle Margin="3,6,3,3" Fill="{TemplateBinding Background}"/>
+          <Rectangle x:Name="Glow" Margin="3" Fill="White" Opacity="0"/>
+          <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Glow" Property="Opacity" Value="0.14"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Glow" Property="Opacity" Value="0.05"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Golden" TargetType="Button" BasedOn="{StaticResource Quiet}">
+      <Setter Property="Foreground" Value="#2A1B05"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="BorderBrush" Value="#FFE3A8"/>
+      <Setter Property="Background"><Setter.Value>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+          <GradientStop Color="#FFDB8F" Offset="0"/><GradientStop Color="#F7A94B" Offset="1"/>
+        </LinearGradientBrush>
+      </Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="MinWidth" Value="10"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+        <Track x:Name="PART_Track" IsDirectionReversed="True"><Track.Thumb><Thumb>
+          <Thumb.Template><ControlTemplate TargetType="Thumb">
+            <Border Background="#66FFFFFF" Margin="2,0,0,0"/>
+          </ControlTemplate></Thumb.Template>
+        </Thumb></Track.Thumb></Track>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <!-- One save: a whole-row checkbox. Manual saves are sun gold, autosaves moon blue. -->
+    <Style x:Key="SaveRow" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#F2F0FF"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Sun}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <Border x:Name="Row" Background="#00FFFFFF" Padding="10,9">
+          <DockPanel>
+            <Border x:Name="Box" DockPanel.Dock="Left" Width="22" Height="22" Margin="0,1,12,0"
+                    VerticalAlignment="Top" BorderThickness="2" BorderBrush="{TemplateBinding BorderBrush}">
+              <Path x:Name="Tick" Fill="#141A40" Visibility="Hidden"
+                    Data="M2,8h2v4h-2z M4,10h2v4h-2z M6,12h2v4h-2z M8,10h2v4h-2z M10,8h2v4h-2z M12,6h2v4h-2z M14,4h2v4h-2z"/>
+            </Border>
+            <ContentPresenter/>
+          </DockPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#14FFFFFF"/></Trigger>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="Box" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <Setter TargetName="Row" Property="Background" Value="#1FFFFFFF"/>
+          </Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsAuto}" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource Moon}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <DataTemplate x:Key="Entry">
+      <CheckBox Style="{StaticResource SaveRow}" IsChecked="{Binding Ticked}" IsEnabled="{Binding Usable}"
+                AutomationProperties.Name="{Binding FullName}" Margin="0,2">
+        <StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding LevelText}" FontWeight="SemiBold"
+                       Foreground="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=CheckBox}}"/>
+            <TextBlock Text="{Binding Kind}" FontWeight="SemiBold"/>
+          </DockPanel>
+          <TextBlock Text="{Binding Played}" Foreground="{StaticResource Soft}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding OnPc}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap">
+            <TextBlock.Style><Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{StaticResource Soft}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Replaces}" Value="True"><Setter Property="Foreground" Value="#FFB3A1"/></DataTrigger>
+              </Style.Triggers>
+            </Style></TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </CheckBox>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Card">
+      <ContentControl Style="{StaticResource Panel}" Margin="6" Padding="14,13,14,9">
+        <StackPanel>
+          <Image Source="{Binding TitleImage}" Width="{Binding TitleWidth}" HorizontalAlignment="Left" Margin="10,0,0,6"
+                 RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="{Binding Title}"/>
+          <ItemsControl ItemsSource="{Binding Entries}" ItemTemplate="{StaticResource Entry}" Focusable="False"/>
+        </StackPanel>
+      </ContentControl>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Rectangle>
+      <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#0A0F2E" Offset="0"/><GradientStop Color="#1A2359" Offset="0.55"/>
+        <GradientStop Color="#5A3578" Offset="0.85"/><GradientStop Color="#8A4A78" Offset="1"/>
+      </LinearGradientBrush></Rectangle.Fill>
+    </Rectangle>
+    <Canvas x:Name="Sky" IsHitTestVisible="False" ClipToBounds="True"/>
+    <Image x:Name="Sea" Height="240" Stretch="UniformToFill" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+           IsHitTestVisible="False" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+
+    <Grid x:Name="Main" Margin="24,12,24,16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <DockPanel Margin="6,0,6,10">
+        <Viewbox DockPanel.Dock="Left" Width="64" Height="64" Margin="0,0,16,0">
+          <Canvas x:Name="Emblem" Width="64" Height="64" RenderOptions.EdgeMode="Aliased">
+            <Path Fill="{StaticResource Sun}" Data="M30,0h2v2h-2zM30,2h2v2h-2zM30,4h2v2h-2zM28,6h4v2h-4zM28,8h4v2h-4zM26,10h6v2h-6zM12,12h4v2h-4zM12,14h6v2h-6zM30,14h2v2h-2zM14,16h4v2h-4zM24,16h8v2h-8zM20,18h6v2h-6zM30,18h2v2h-2zM18,20h4v2h-4zM18,22h2v2h-2zM16,24h4v2h-4zM10,26h2v2h-2zM16,26h2v2h-2zM6,28h6v2h-6zM16,28h2v2h-2zM0,30h12v2h-12zM14,30h6v2h-6zM0,32h12v2h-12zM14,32h6v2h-6zM6,34h6v2h-6zM16,34h6v2h-6zM10,36h2v2h-2zM16,36h10v2h-10zM30,36h2v2h-2zM16,38h16v2h-16zM18,40h14v2h-14zM18,42h14v2h-14zM20,44h12v2h-12zM14,46h4v2h-4zM24,46h8v2h-8zM12,48h6v2h-6zM30,48h2v2h-2zM12,50h4v2h-4zM26,52h6v2h-6zM28,54h4v2h-4zM28,56h4v2h-4zM30,58h2v2h-2zM30,60h2v2h-2zM30,62h2v2h-2z"/>
+            <Path Fill="#FFF1C4" Data="M26,18h4v2h-4zM22,20h10v2h-10zM20,22h12v2h-12zM20,24h12v2h-12zM18,26h14v2h-14zM18,28h14v2h-14zM20,30h12v2h-12zM20,32h12v2h-12zM22,34h10v2h-10zM26,36h4v2h-4z"/>
+            <Path Fill="{StaticResource Moon}" Data="M42,4h2v2h-2zM40,6h6v2h-6zM42,8h2v2h-2zM54,12h2v2h-2zM32,14h2v2h-2zM54,14h2v2h-2zM32,16h8v2h-8zM50,16h10v2h-10zM34,18h10v2h-10zM54,18h2v2h-2zM36,20h10v2h-10zM54,20h2v2h-2zM38,22h8v2h-8zM40,24h8v2h-8zM40,26h8v2h-8zM40,28h8v2h-8zM40,30h10v2h-10zM58,30h2v2h-2zM40,32h10v2h-10zM56,32h6v2h-6zM40,34h8v2h-8zM58,34h2v2h-2zM40,36h8v2h-8zM40,38h8v2h-8zM38,40h8v2h-8zM36,42h10v2h-10zM34,44h10v2h-10zM52,44h2v2h-2zM32,46h8v2h-8zM52,46h2v2h-2zM32,48h2v2h-2zM48,48h10v2h-10zM52,50h2v2h-2zM52,52h2v2h-2zM42,54h2v2h-2zM40,56h6v2h-6zM42,58h2v2h-2z"/>
+          </Canvas>
+        </Viewbox>
+        <StackPanel VerticalAlignment="Center">
+          <Image x:Name="Heading" HorizontalAlignment="Left" Margin="0,0,0,4"
+                 RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="Solstice Saves"/>
+          <TextBlock Text="A Sea of Stars save converter" Foreground="{StaticResource Soft}"/>
+        </StackPanel>
+      </DockPanel>
+
+      <ContentControl Grid.Row="1" Style="{StaticResource Panel}" Margin="6,0,6,10" Padding="22,14">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+          <TextBlock Text="Switch saves" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
+          <TextBlock x:Name="SwitchPath" Grid.Column="1" Foreground="{StaticResource Soft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <Button x:Name="SwitchBrowse" Grid.Column="2" HorizontalAlignment="Right" Content="Change" AutomationProperties.Name="Change Switch folder" Style="{StaticResource Quiet}" Padding="14,5" Margin="12,3,0,3"/>
+          <TextBlock Grid.Row="1" Text="PC saves" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <TextBlock x:Name="PcPath" Grid.Row="1" Grid.Column="1" Foreground="{StaticResource Soft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="Restore" Content="Restore backup" Style="{StaticResource Quiet}" Padding="14,5" Margin="12,3,0,3"/>
+            <Button x:Name="PcBrowse" Content="Change" AutomationProperties.Name="Change PC folder" Style="{StaticResource Quiet}" Padding="14,5" Margin="8,3,0,3"/>
+          </StackPanel>
+        </Grid>
+      </ContentControl>
+
+      <ScrollViewer x:Name="Scroller" Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ItemsControl x:Name="Cards" ItemTemplate="{StaticResource Card}" Focusable="False">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding Columns}" VerticalAlignment="Top"/>
+          </ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </ScrollViewer>
+      <TextBlock x:Name="Empty" Grid.Row="2" FontSize="17" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="440"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+
+      <ContentControl Grid.Row="3" Style="{StaticResource Panel}" Margin="6,10,6,0" Padding="22,14,16,14"><DockPanel>
+        <Button x:Name="Install" DockPanel.Dock="Right" Content="Install selected" Style="{StaticResource Golden}" FontSize="16" Padding="26,11"/>
+        <Button x:Name="ClearAll" DockPanel.Dock="Right" Content="Clear" Style="{StaticResource Quiet}" Margin="0,0,10,0"/>
+        <Button x:Name="TickAll" DockPanel.Dock="Right" Content="Select all" Style="{StaticResource Quiet}" Margin="0,0,10,0"/>
+        <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,14,0"/>
+      </DockPanel></ContentControl>
+    </Grid>
+
+    <Grid x:Name="Overlay" Background="#B8060A20" Visibility="Collapsed">
+      <ContentControl Style="{StaticResource Panel}" MaxWidth="560" Margin="24" Padding="32,28" BorderBrush="{StaticResource Sun}" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <DockPanel>
+          <Image x:Name="AskTitle" DockPanel.Dock="Top" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button x:Name="AskNo" Style="{StaticResource Quiet}" IsCancel="True"/>
+            <Button x:Name="AskYes" Style="{StaticResource Golden}" Margin="10,0,0,0"/>
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0" Focusable="False">
+            <StackPanel>
+              <TextBlock x:Name="AskText" TextWrapping="Wrap" LineHeight="21"/>
+              <ListBox x:Name="AskList" AutomationProperties.Name="Backups" Margin="0,12,6,0" Visibility="Collapsed">
+                <ListBox.Template><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></ListBox.Template>
+                <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+                  <Setter Property="AutomationProperties.Name" Value="{Binding FullName}"/>
+                  <Setter Property="Cursor" Value="Hand"/>
+                  <Setter Property="Margin" Value="3"/>
+                  <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+                  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Row" Background="#14FFFFFF" BorderBrush="#4D5AA8" BorderThickness="2" Padding="12,8">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="#F2F0FF"/>
+                        <TextBlock Text="{Binding Detail}" FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource Soft}"/>
+                      </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#26FFFFFF"/></Trigger>
+                      <Trigger Property="IsSelected" Value="True">
+                        <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Sun}"/>
+                        <Setter TargetName="Row" Property="Background" Value="#33FFCB6B"/>
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate></Setter.Value></Setter>
+                </Style></ListBox.ItemContainerStyle>
+              </ListBox>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </ContentControl>
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,17 @@
+# Ignore everything at the top level except the project's own files, so personal
+# save files can't be committed by accident, whatever their folder is called.
+/*
+!/.gitattributes
+!/.gitignore
+!/README.md
+!/LICENSE
+!/app/
+!/docs/
+
+*.exe
+*.sos
+*.tmp
+bin/
+obj/
+.vs/
+*.user
